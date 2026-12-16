@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>اعتماد الهيكل التنظيمي</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="sheet">
+  <header>
+    <img src="assets/logo.png" width="1200" height="285" alt="الهيئة العامة للأوقاف والشؤون الإسلامية">
+    <span id="draft" class="draft" hidden>مسودة: هيكل مؤقت</span>
+  </header>
+  <div class="rule" aria-hidden="true"></div>
+  <h1 id="title"></h1>
+  <section id="chart" aria-label="الهيكل التنظيمي"></section>
+  <section aria-labelledby="sig-h">
+    <h2 id="sig-h">التوقيعات</h2>
+    <p id="status" role="status"></p>
+    <div id="slots"></div>
+  </section>
+  <div class="actions">
+    <button id="print" class="primary" hidden>طباعة أو حفظ PDF</button>
+    <button id="reset" class="quiet" hidden>مسح التوقيعات والبدء من جديد</button>
+  </div>
+</main>
+
+<dialog id="sign" aria-labelledby="sign-h">
+  <form id="sign-form" novalidate>
+    <h2 id="sign-h"></h2>
+    <p>بتوقيعي أعتمد الهيكل التنظيمي المعروض في هذه الصفحة.</p>
+    <label id="name-row">الاسم <input id="name" autocomplete="off" maxlength="60"></label>
+    <div class="pad"><svg id="pad" role="img" aria-label="مساحة التوقيع"></svg><span id="hint">وقّع هنا</span></div>
+    <p id="error" role="alert"></p>
+    <div class="actions">
+      <button class="primary">اعتماد التوقيع</button>
+      <button type="button" id="clear">مسح</button>
+      <button type="button" id="cancel" class="quiet">إلغاء</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm" aria-labelledby="confirm-h">
+  <h2 id="confirm-h">مسح التوقيعات؟</h2>
+  <p>سيُحذف ما تم توقيعه من هذا الجهاز، ولا يمكن استرجاعه. احفظ نسخة PDF أولاً إن كنت تحتاجها.</p>
+  <div class="actions"><button id="yes" class="danger">مسح التوقيعات</button><button id="no">إبقاء التوقيعات</button></div>
+</dialog>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
