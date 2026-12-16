@@ -30,7 +30,9 @@ function list(cls, items, build) {
 
 function drawChart() {
   $("title").textContent = DATA.title;
-  $("draft").hidden = !DATA.draft;
+  $("authority").textContent = DATA.authority;
+  $("version").textContent = DATA.draft ? "مسودة" : "نهائية";
+  $("today").textContent = new Date().toLocaleDateString("ar-LY", { dateStyle: "long" });
   $("chart").append(
     el("strong", "head", DATA.head), el("div", "stem"),
     list("offices", DATA.offices, o => el("li", "", o)), el("div", "stem"),
@@ -59,13 +61,6 @@ function addPath(svg, pts) {
 let strokes = [], live = null;
 const inkLength = () => strokes.reduce((t, p) => t + p.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0), 0);
 
-function button(text, cls, onclick) {
-  const b = el("button", cls, text);
-  b.type = "button";
-  b.onclick = onclick;
-  return b;
-}
-
 function slotFor(who, i) {
   const s = signed[i], active = i === signed.length;
   const slot = el("div", "slot" + (active ? " active" : s ? "" : " locked"));
@@ -85,17 +80,13 @@ function slotFor(who, i) {
     s.strokes.forEach(p => addPath(pad, p));
     foot.append(el("span", "date", new Date(s.at).toLocaleString("ar-LY", { dateStyle: "long", timeStyle: "short" })));
   } else if (active) {
-    const ok = button("اعتماد التوقيع", "primary", () => approve(pad));
-    const clear = button("مسح", "", () => { strokes = []; live = null; pad.replaceChildren(); update(); });
-    const update = () => { ok.disabled = inkLength() < 80; clear.disabled = !strokes.length; };
-    foot.append(ok, clear);
-    update();
-    enableDrawing(pad, update);
+    foot.append(el("span", "date", "وقّع فوق اسمك"));
+    enableDrawing(pad);
   }
   return slot;
 }
 
-function enableDrawing(pad, update) {
+function enableDrawing(pad) {
   const point = e => {
     // يبقى المقاس صحيحاً حتى لو دار الآيباد أثناء التوقيع
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(pad.getScreenCTM().inverse());
@@ -133,8 +124,8 @@ function enableDrawing(pad, update) {
     pad.addEventListener(t, e => { if (live?.id === e.pointerId) { live = null; update(); } });
 }
 
-function approve(pad) {
-  const box = pad.viewBox.baseVal;
+function approve() {
+  const box = document.querySelector(".active .pad").viewBox.baseVal;
   if (!save([...signed, { strokes, w: box.width, h: box.height, at: Date.now() }])) {
     $("status").textContent = "تعذّر حفظ التوقيع. أغلق وضع التصفح الخاص وأعد المحاولة.";
     return;
@@ -142,20 +133,32 @@ function approve(pad) {
   render();
 }
 
-function render() {
-  const n = signed.length, total = DATA.signers.length;
-  strokes = []; live = null;
-  $("status").textContent =
-    n === 0 ? "وقّع في المساحة البيضاء فوق اسمك. التوقيع الآن: " + DATA.signers[0].name :
-    n < total ? "تم التوقيع الأول. التوقيع الآن: " + DATA.signers[n].name :
-    DATA.draft ? "اكتمل التوقيعان على نسخة مسودة، وهي ليست اعتماداً رسمياً." : "تم اعتماد الهيكل التنظيمي بتوقيع المسؤولَين.";
-  $("slots").replaceChildren(...DATA.signers.map(slotFor));
-  $("print").hidden = n < total;
-  $("reset").hidden = n === 0;
+// زر واحد دائري: اعتماد أثناء التوقيع، ثم حفظ PDF بعد اكتماله
+const done = () => signed.length === DATA.signers.length;
+function update() {
+  $("go").disabled = !done() && inkLength() < 80;
+  $("undo").hidden = !strokes.length && !signed.length;
+  $("undo").textContent = strokes.length ? "مسح" : "البدء من جديد";
 }
 
-$("print").onclick = () => window.print();
-$("reset").onclick = () => $("confirm").showModal();
+function render() {
+  strokes = []; live = null;
+  $("slots").replaceChildren(...DATA.signers.map(slotFor));
+  $("status").textContent = done() && DATA.draft ? "وُقّعت نسخة مسودة، وليست اعتماداً رسمياً." : "";
+  $("go-icon").textContent = done() ? "↓" : "✓";
+  $("go-text").textContent = done() ? "حفظ PDF" : "اعتماد";
+  update();
+}
+
+$("go").onclick = () => done() ? window.print() : approve();
+$("undo").onclick = () => {
+  if (!strokes.length) return $("confirm").showModal();
+  strokes = []; live = null;
+  document.querySelector(".active .pad").replaceChildren();
+  update();
+};
+$("show").onclick = () => $("org").showModal();
+$("hide").onclick = () => $("org").close();
 $("no").onclick = () => $("confirm").close();
 $("yes").onclick = () => { save([]); $("confirm").close(); render(); };
 

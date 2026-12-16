@@ -5,27 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>اعتماد الهيكل التنظيمي</title>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
-<main class="sheet">
+<main>
   <header>
     <img class="mark" src="assets/mark.png" width="201" height="437" alt="">
-    <img class="wordmark" src="assets/wordmark.png" width="1718" height="339" alt="الهيئة العامة للأوقاف والشؤون الإسلامية">
-    <span id="draft" class="draft" hidden>مسودة: هيكل مؤقت</span>
+    <img class="wordmark" src="assets/wordmark.png" width="1718" height="339" alt="">
+    <h1 id="title"></h1>
   </header>
-  <div class="rule" aria-hidden="true"></div>
-  <h1 id="title"></h1>
-  <section id="chart" aria-label="الهيكل التنظيمي"></section>
-  <section aria-labelledby="sig-h">
-    <h2 id="sig-h" class="bar">التوقيعات</h2>
+  <table>
+    <thead><tr><th>المستند</th><th>الجهة</th><th>النسخة</th><th>التاريخ</th></tr></thead>
+    <tbody><tr>
+      <td>الهيكل التنظيمي <button id="show" class="link">عرض</button></td>
+      <td id="authority"></td><td id="version"></td><td id="today"></td>
+    </tr></tbody>
+  </table>
+  <dialog id="org" aria-label="الهيكل التنظيمي">
+    <div id="chart"></div>
+    <button id="hide">إغلاق</button>
+  </dialog>
+  <div id="slots"></div>
+  <footer>
+    <button id="undo" class="link"></button>
     <p id="status" role="status"></p>
-    <div id="slots"></div>
-  </section>
-  <div class="actions">
-    <button id="print" class="primary" hidden>طباعة أو حفظ PDF</button>
-    <button id="reset" class="quiet" hidden>مسح التوقيعات والبدء من جديد</button>
-  </div>
+    <button id="go"><span id="go-icon" aria-hidden="true"></span><span id="go-text"></span></button>
+  </footer>
 </main>
 
 <dialog id="confirm" aria-labelledby="confirm-h">
@@ -33,7 +38,7 @@
   <p>سيُحذف ما تم توقيعه من هذا الجهاز، ولا يمكن استرجاعه. احفظ نسخة PDF أولاً إن كنت تحتاجها.</p>
   <div class="actions"><button id="yes" class="danger">مسح التوقيعات</button><button id="no">إبقاء التوقيعات</button></div>
 </dialog>
-<script src="data.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
