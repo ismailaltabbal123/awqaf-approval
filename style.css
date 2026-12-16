@@ -36,33 +36,29 @@ h2{font-size:24px;line-height:1.4}
 
 /* التوقيعات */
 section[aria-labelledby]{margin-top:38px}
-#status{color:var(--muted);margin:2px 0 14px}
-#slots{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.slot{border:1.5px solid var(--line);border-radius:8px;background:#fff;padding:16px 20px;min-height:236px;display:flex;flex-direction:column}
-.slot.active{border-color:var(--teal)}
-.slot h3{font-size:19px}
-.slot .area{flex:1;display:grid;place-items:center;padding:10px 0;color:var(--muted)}
-.slot svg{width:100%;height:110px}
-.slot .meta{border-top:1px solid var(--line);padding-top:8px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar{background:var(--navy);color:#fff;text-align:center;padding:9px;font-size:21px}
+#status{color:var(--muted);margin:12px 0 0;text-align:center}
+#slots{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:10px}
+.slot{display:flex;flex-direction:column;align-items:center;text-align:center}
+.slot.locked{opacity:.4}
+.pad{display:block;width:100%;height:250px;border:1.5px solid transparent;border-radius:8px;-webkit-user-select:none;user-select:none}
+.active .pad{background:#fff;border:1.5px dashed var(--teal);touch-action:none;cursor:crosshair}
+.name{height:64px;max-width:90%;object-fit:contain;margin-top:14px;-webkit-user-select:none;user-select:none;pointer-events:none}
+.job{color:var(--muted);margin-top:4px}
+.foot{display:flex;justify-content:center;align-items:flex-start;gap:12px;min-height:50px;margin-top:14px}
+.date{color:var(--muted);font-size:15px}
 svg path{fill:none;stroke:#12305a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 button{font:700 17px/1.4 Plex,sans-serif;min-height:50px;padding:10px 24px;border-radius:8px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer;touch-action:manipulation}
 button.primary{background:var(--navy);color:#fff}
 button.danger{background:#9a3412;border-color:#9a3412;color:#fff}
 button.quiet{border-color:transparent;background:none;font-weight:500;text-decoration:underline;text-underline-offset:5px}
 button:active{opacity:.8}
+button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
 dialog{margin:auto;border:0;border-radius:12px;padding:26px;width:min(860px,calc(100vw - 28px));max-height:calc(100dvh - 20px);overflow:auto;color:inherit;font:inherit}
 #confirm{width:min(500px,calc(100vw - 28px))}
 dialog::backdrop{background:#0d2136b8}
-dialog label{display:flex;align-items:center;gap:12px;margin-top:12px;font-weight:500}
-input{flex:1;min-width:0;font:inherit;color:inherit;padding:9px 14px;border:1.5px solid var(--line);border-radius:8px}
-.pad{position:relative;margin-top:16px;height:min(320px,42dvh);min-height:170px;border:1.5px solid var(--teal);border-radius:8px;background:#fff;-webkit-user-select:none;user-select:none}
-.pad:after{content:"";position:absolute;inset:auto 8% 24%;border-top:1.5px dashed var(--line);pointer-events:none}
-#pad{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
-#hint{position:absolute;inset:38% 0 auto;text-align:center;color:var(--muted);pointer-events:none}
-#error{color:#9a3412;font-weight:500;min-height:1.7em;margin-top:6px}
-#sign .actions{margin-top:6px}
 
 @media(max-width:700px){
   .draft{position:static}
@@ -76,13 +72,13 @@ input{flex:1;min-width:0;font:inherit;color:inherit;padding:9px 14px;border:1.5p
   .sheet{max-width:none;padding:14px 4px 0}
   header{gap:10px}.mark{width:36px}.wordmark{width:460px}
   .rule{margin:14px 0}
-  h1{font-size:25px;margin-bottom:16px}h2{font-size:17px}.slot h3{font-size:14px}.head{font-size:16px}
+  h1{font-size:25px;margin-bottom:16px}h2{font-size:17px}.head{font-size:16px}
   #chart{--gap:8px}
   .offices{grid-template-columns:repeat(var(--n),1fr)}
   .depts{grid-template-columns:repeat(var(--n),1fr)}
   .depts>li{padding-top:24px}.depts>li:before,.depts>li:after{display:block}
   #slots{grid-template-columns:1fr 1fr}
   section[aria-labelledby]{margin-top:24px;break-inside:avoid}
-  .slot{min-height:180px}
+  .pad{height:150px}.name{height:44px;margin-top:6px}.foot{min-height:0;margin-top:6px}.date{font-size:10px}
   .actions,dialog{display:none!important}
 }

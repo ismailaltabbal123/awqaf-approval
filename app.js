@@ -56,103 +56,103 @@ function addPath(svg, pts) {
   svg.append(path);
   return path;
 }
-function signatureSvg(s) {
-  const svg = document.createElementNS(NS, "svg");
-  const xs = s.strokes.flat().map(p => p[0]), ys = s.strokes.flat().map(p => p[1]);
-  const x = Math.min(...xs) - 6, y = Math.min(...ys) - 6;
-  svg.setAttribute("viewBox", `${x} ${y} ${Math.max(...xs) - x + 6} ${Math.max(...ys) - y + 6}`);
-  svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", "توقيع " + s.name);
-  s.strokes.forEach(p => addPath(svg, p));
-  return svg;
+let strokes = [], live = null;
+const inkLength = () => strokes.reduce((t, p) => t + p.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0), 0);
+
+function button(text, cls, onclick) {
+  const b = el("button", cls, text);
+  b.type = "button";
+  b.onclick = onclick;
+  return b;
+}
+
+function slotFor(who, i) {
+  const s = signed[i], active = i === signed.length;
+  const slot = el("div", "slot" + (active ? " active" : s ? "" : " locked"));
+  const pad = document.createElementNS(NS, "svg");
+  pad.setAttribute("class", "pad");
+  pad.setAttribute("role", "img");
+  pad.setAttribute("aria-label", (s ? "توقيع " : "مساحة توقيع ") + who.name);
+  const name = el("img", "name");
+  name.src = who.calligraphy;
+  name.alt = who.name;
+  const foot = el("div", "foot");
+  slot.append(pad, name);
+  if (who.title) slot.append(el("p", "job", who.title));
+  slot.append(foot);
+  if (s) {
+    pad.setAttribute("viewBox", `0 0 ${s.w} ${s.h}`);
+    s.strokes.forEach(p => addPath(pad, p));
+    foot.append(el("span", "date", new Date(s.at).toLocaleString("ar-LY", { dateStyle: "long", timeStyle: "short" })));
+  } else if (active) {
+    const ok = button("اعتماد التوقيع", "primary", () => approve(pad));
+    const clear = button("مسح", "", () => { strokes = []; live = null; pad.replaceChildren(); update(); });
+    const update = () => { ok.disabled = inkLength() < 80; clear.disabled = !strokes.length; };
+    foot.append(ok, clear);
+    update();
+    enableDrawing(pad, update);
+  }
+  return slot;
+}
+
+function enableDrawing(pad, update) {
+  const point = e => {
+    // يبقى المقاس صحيحاً حتى لو دار الآيباد أثناء التوقيع
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(pad.getScreenCTM().inverse());
+    return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10];
+  };
+  pad.addEventListener("pointerdown", e => {
+    if (e.button) return;
+    if (live) {
+      // القلم أولى من راحة اليد: إن لمست اليد قبله نحذف أثرها
+      if (e.pointerType !== "pen" || live.type === "pen") return;
+      strokes.pop();
+      live.path.remove();
+    }
+    e.preventDefault();
+    if (!strokes.length) {
+      const r = pad.getBoundingClientRect();
+      pad.setAttribute("viewBox", `0 0 ${Math.round(r.width)} ${Math.round(r.height)}`);
+    }
+    pad.setPointerCapture(e.pointerId);
+    const pts = [point(e)];
+    live = { id: e.pointerId, type: e.pointerType, pts, path: addPath(pad, pts) };
+    strokes.push(pts);
+    update();
+  });
+  pad.addEventListener("pointermove", e => {
+    if (live?.id !== e.pointerId) return;
+    const more = e.getCoalescedEvents?.() || [];
+    for (const c of more.length ? more : [e]) {
+      const p = point(c), q = live.pts[live.pts.length - 1];
+      if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 1.5) live.pts.push(p);
+    }
+    live.path.setAttribute("d", toPath(live.pts));
+  });
+  for (const t of ["pointerup", "pointercancel"])
+    pad.addEventListener(t, e => { if (live?.id === e.pointerId) { live = null; update(); } });
+}
+
+function approve(pad) {
+  const box = pad.viewBox.baseVal;
+  if (!save([...signed, { strokes, w: box.width, h: box.height, at: Date.now() }])) {
+    $("status").textContent = "تعذّر حفظ التوقيع. أغلق وضع التصفح الخاص وأعد المحاولة.";
+    return;
+  }
+  render();
 }
 
 function render() {
   const n = signed.length, total = DATA.signers.length;
+  strokes = []; live = null;
   $("status").textContent =
-    n === 0 ? `بانتظار توقيع ${DATA.signers[0].role}.` :
-    n < total ? `تم التوقيع الأول. سلّم الآيباد إلى ${DATA.signers[n].role}.` :
+    n === 0 ? "وقّع في المساحة البيضاء فوق اسمك. التوقيع الآن: " + DATA.signers[0].name :
+    n < total ? "تم التوقيع الأول. التوقيع الآن: " + DATA.signers[n].name :
     DATA.draft ? "اكتمل التوقيعان على نسخة مسودة، وهي ليست اعتماداً رسمياً." : "تم اعتماد الهيكل التنظيمي بتوقيع المسؤولَين.";
-  $("slots").replaceChildren(...DATA.signers.map((who, i) => {
-    const slot = el("div", "slot" + (i === n ? " active" : ""));
-    const area = el("div", "area"), s = signed[i];
-    slot.append(el("h3", "", who.role), area);
-    if (s) {
-      area.append(signatureSvg(s));
-      const meta = el("div", "meta");
-      meta.append(el("strong", "", s.name), el("span", "", new Date(s.at).toLocaleString("ar-LY", { dateStyle: "long", timeStyle: "short" })));
-      slot.append(meta);
-    } else if (i === n) {
-      const b = el("button", "primary", "التوقيع الآن");
-      b.onclick = openSign;
-      area.append(b);
-    } else area.textContent = `يُفتح بعد توقيع ${DATA.signers[i - 1].role}`;
-    return slot;
-  }));
+  $("slots").replaceChildren(...DATA.signers.map(slotFor));
   $("print").hidden = n < total;
   $("reset").hidden = n === 0;
 }
-
-let strokes = [], live = null;
-function clearPad() {
-  strokes = []; live = null;
-  $("pad").replaceChildren();
-  $("hint").hidden = false;
-  $("error").textContent = "";
-}
-function openSign() {
-  const who = DATA.signers[signed.length];
-  clearPad();
-  $("sign-h").textContent = "توقيع " + who.role + (who.name ? ": " + who.name : "");
-  $("name-row").hidden = !!who.name;
-  $("name").value = who.name;
-  $("sign").showModal();
-}
-
-const pad = $("pad");
-const point = e => {
-  const r = pad.getBoundingClientRect();
-  return [Math.round((e.clientX - r.left) * 10) / 10, Math.round((e.clientY - r.top) * 10) / 10];
-};
-pad.addEventListener("pointerdown", e => {
-  if (live || e.button) return; // إصبع واحد فقط، لتجاهل راحة اليد
-  e.preventDefault();
-  document.activeElement?.blur(); // إغلاق لوحة المفاتيح
-  pad.setPointerCapture(e.pointerId);
-  const pts = [point(e)];
-  live = { id: e.pointerId, pts, path: addPath(pad, pts) };
-  strokes.push(pts);
-  $("hint").hidden = true;
-  $("error").textContent = "";
-});
-pad.addEventListener("pointermove", e => {
-  if (live?.id !== e.pointerId) return;
-  const more = e.getCoalescedEvents?.() || [];
-  for (const c of more.length ? more : [e]) {
-    const p = point(c), q = live.pts[live.pts.length - 1];
-    if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 1.5) live.pts.push(p);
-  }
-  live.path.setAttribute("d", toPath(live.pts));
-});
-for (const t of ["pointerup", "pointercancel"])
-  pad.addEventListener(t, e => { if (live?.id === e.pointerId) live = null; });
-
-$("clear").onclick = clearPad;
-$("cancel").onclick = () => $("sign").close();
-$("sign-form").onsubmit = e => {
-  e.preventDefault();
-  const name = $("name").value.trim();
-  const length = strokes.reduce((t, p) => t + p.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0), 0);
-  if (!name) { $("error").textContent = "اكتب الاسم أولاً."; $("name").focus(); return; }
-  if (length < 80) { $("error").textContent = "وقّع داخل المربع أولاً."; return; }
-  if (!save([...signed, { name, strokes, at: Date.now() }])) {
-    $("error").textContent = "تعذّر حفظ التوقيع. أغلق وضع التصفح الخاص وأعد المحاولة.";
-    return;
-  }
-  $("sign").close();
-  render();
-  $("status").scrollIntoView({ block: "center" });
-};
 
 $("print").onclick = () => window.print();
 $("reset").onclick = () => $("confirm").showModal();
